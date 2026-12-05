@@ -4,7 +4,7 @@
 устройство: 2e8a:000a
 серийный номер: 53032847491E7A9C
 порт: COM11
-начало: 2026-12-05T01:41:40
+начало: 2026-12-05T01:42:51
    0.000 --> 
    0.500 --> help
    0.500 <-- help
@@ -15,36 +15,36 @@
    0.500 <-- led_disable     turn LED off
    0.500 <-- led_blink       start blinking
    0.500 <-- led_period      set blink period in ms: led_period <ms>
-   0.547 <-- button          button state and press count
-   0.547 <-- pi_start        start pi calculation: pi_start [terms]
-   0.547 <-- pi              get last pi result
-   0.547 <-- edge            rise and fall of the RC line: edge pp|od
-   1.547 --> info
-   1.610 <-- info
-   1.610 <-- name: es-led-module
-   1.610 <-- version: 1.2.0
-   1.610 <-- project: 331-uart
-   1.610 <-- repo: https://github.com/Dimonchec/es-student
-   1.610 <-- board: pico
-   1.610 <-- serial: 53032847491E7A9C
-   1.610 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   1.610 <-- pico-sdk: 2.3.0
+   0.563 <-- button          button state and press count
+   0.563 <-- pi_start        start pi calculation: pi_start [terms]
+   0.563 <-- pi              get last pi result
+   0.563 <-- edge            rise and fall of the RC line: edge pp|od
+   1.531 --> info
+   1.594 <-- info
+   1.594 <-- name: es-led-module
+   1.594 <-- version: 1.2.0
+   1.594 <-- project: 331-uart
+   1.594 <-- repo: https://github.com/Dimonchec/es-student
+   1.594 <-- board: pico
+   1.594 <-- serial: 53032847491E7A9C
+   1.594 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.594 <-- pico-sdk: 2.3.0
    2.547 --> edge pp
-   2.610 <-- edge pp
-   2.610 <-- edge pp: rise 4.3 ms, fall 4.2 ms
-   5.547 --> edge od
-   5.610 <-- edge od
-   6.047 <-- edge od: rise 170.6 ms, fall 4.2 ms
-  10.547 --> edge pp
-  10.610 <-- edge pp
-  10.610 <-- edge pp: rise 4.3 ms, fall 4.2 ms
-  13.547 --> edge od
-  13.610 <-- edge od
-  14.047 <-- edge od: rise 170.8 ms, fall 4.2 ms
-  18.547 --> edge xx
-  18.610 <-- edge xx
-  18.610 <-- error: usage edge pp|od
-  19.047 --> edge
-  19.110 <-- edge
-  19.110 <-- error: usage edge pp|od
+   2.609 <-- edge pp
+   2.609 <-- edge pp: rise 4.3 ms, fall 4.2 ms
+   5.563 --> edge od
+   5.625 <-- edge od
+   6.078 <-- edge od: rise 170.5 ms, fall 4.2 ms
+  10.563 --> edge pp
+  10.625 <-- edge pp
+  10.625 <-- edge pp: rise 4.3 ms, fall 4.2 ms
+  13.594 --> edge od
+  13.656 <-- edge od
+  14.094 <-- edge od: rise 170.4 ms, fall 4.2 ms
+  18.594 --> edge xx
+  18.656 <-- edge xx
+  18.656 <-- error: usage edge pp|od
+  19.109 --> edge
+  19.172 <-- edge
+  19.172 <-- error: usage edge pp|od
 итог: отправлено кадров 9, принято строк 33

@@ -5,9 +5,7 @@ include(pico_sdk_import.cmake)
 project(331_uart)
 pico_sdk_init()
 
-# libs лежит вне папки проекта
 add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
-
 add_compile_options(-Wall)
 
 # 1. Платформа (работа с SDK)
@@ -18,6 +16,7 @@ target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(platform PRIVATE 
     pico_stdlib
     hardware_adc
+    hardware_uart   # <--- ДОБАВИТЬ
 )
 
 # 2. Логика (без SDK)
@@ -28,6 +27,7 @@ add_library(logic STATIC
     logic/button-task/button-task.c
     logic/pi-task/pi-task.c
     logic/edge-task/edge-task.c
+    logic/uart-task/uart-task.c   # <--- ДОБАВИТЬ
 )
 target_include_directories(logic PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}/logic
@@ -51,7 +51,6 @@ target_link_libraries(${PROJECT_NAME}
 )
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE DEVICE_BOARD="${PICO_BOARD}")
-
 pico_enable_stdio_usb(${PROJECT_NAME} 1)
 pico_enable_stdio_uart(${PROJECT_NAME} 0)
 pico_add_extra_outputs(${PROJECT_NAME})
