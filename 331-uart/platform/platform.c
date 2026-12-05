@@ -13,16 +13,19 @@
 #define ADC_CHANNEL 0
 #define ADC_VREF_V 3.3f
 #define ADC_LEVELS 4096
+
 #define UART0_TX_PIN 0
 #define UART0_RX_PIN 1
 #define UART1_TX_PIN 8
 #define UART1_RX_PIN 9
 #define UART_BAUD 115200
+
+// <--- БУФЕР ДЛЯ ПРЕРЫВАНИЯ
 #define RX_BUFFER_SIZE 128
-
 static volatile uint8_t rx_buffer[RX_BUFFER_SIZE];
-static volatile uint32_t rx_count;
+static volatile uint32_t rx_count = 0;
 
+// <--- ОБРАБОТЧИК ПРЕРЫВАНИЯ
 static void on_uart0_rx(void)
 {
     while (uart_is_readable(uart0))
@@ -38,25 +41,36 @@ static void on_uart0_rx(void)
 void platform_init(void)
 {
     stdio_init_all();
+
+    // LED
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
     gpio_put(LED_PIN, 0);
+
+    // Кнопка
     gpio_init(BUTTON_PIN);
     gpio_set_dir(BUTTON_PIN, GPIO_IN);
     gpio_pull_up(BUTTON_PIN);
+
+    // Линия RC-цепи
     gpio_init(LINE_PIN);
     platform_line_set(PLATFORM_LINE_PUSH_PULL, false);
 
-    // Настройка АЦП
+    // АЦП
     adc_init();
     adc_gpio_init(ADC_PIN);
 
+    // UART0
     uart_init(uart0, UART_BAUD);
-    platform_uart_loop_set(false);
+    gpio_set_function(UART0_TX_PIN, GPIO_FUNC_UART);
+    gpio_set_function(UART0_RX_PIN, GPIO_FUNC_UART);
 
+    // UART1
     uart_init(uart1, UART_BAUD);
     gpio_set_function(UART1_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(UART1_RX_PIN, GPIO_FUNC_UART);
+
+    // <--- ВКЛЮЧАЕМ ПРЕРЫВАНИЕ UART0
     irq_set_exclusive_handler(UART0_IRQ, on_uart0_rx);
     irq_set_enabled(UART0_IRQ, true);
 }
@@ -91,6 +105,10 @@ void platform_line_set(platform_line_mode_t mode, bool high)
     gpio_put(LINE_PIN, 0);
     gpio_set_dir(LINE_PIN, high ? GPIO_IN : GPIO_OUT);
 }
+
+// ============================================================
+// UART ФУНКЦИИ
+// ============================================================
 
 static uart_inst_t *uart_of(platform_uart_t uart)
 {
@@ -153,7 +171,7 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
     uart_inst_t *u = uart_of(uart);
     size_t n = 0;
 
-    // Для UART0 сначала забираем из буфера прерывания
+    // <--- СНАЧАЛА КОПИРУЕМ ИЗ БУФЕРА ПРЕРЫВАНИЯ
     if (uart == PLATFORM_UART0)
     {
         for (uint32_t i = 0; i < rx_count && n < size; i++)
@@ -163,7 +181,7 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
         rx_count = 0;
     }
 
-    // Затем читаем остаток из очереди
+    // Затем из очереди
     while (uart_is_readable(u) && n < size)
     {
         data[n++] = uart_get_hw(u)->dr & 0xff;
@@ -171,6 +189,7 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
 
     return n;
 }
+
 uint32_t platform_uart_errors(platform_uart_t uart)
 {
     return uart_get_hw(uart_of(uart))->rsr & 0xf;
