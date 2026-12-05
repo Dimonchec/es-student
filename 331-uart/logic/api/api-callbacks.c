@@ -351,7 +351,7 @@ static void print_block(const uint8_t *data, size_t size, uint32_t errors)
         48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
     };
     
-    platform_uart_rx_irq_set(false);
+    // <--- НЕ ОТКЛЮЧАЕМ ПРЕРЫВАНИЕ ЗДЕСЬ (данные уже прочитаны в data)
     
     size_t match = 0;
     for (size_t i = 0; i < size && i < BLOCK_SIZE; i++)
@@ -365,6 +365,8 @@ static void print_block(const uint8_t *data, size_t size, uint32_t errors)
            (match == size) ? "match" : "mismatch");
     print_errors(errors);
     printf("\n");
+    
+    platform_uart_rx_irq_set(false); // <--- ОТКЛЮЧАЕМ ПОСЛЕ
 }
 
 static void cmd_block(const command_t *cmd)
