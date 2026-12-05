@@ -73,6 +73,8 @@ void platform_init(void)
     // <--- ВКЛЮЧАЕМ ПРЕРЫВАНИЕ UART0
     irq_set_exclusive_handler(UART0_IRQ, on_uart0_rx);
     irq_set_enabled(UART0_IRQ, true);
+
+    uart_set_irqs_enabled(uart0, true, false);
 }
 
 void platform_led_set(bool on)
