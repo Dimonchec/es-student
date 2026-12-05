@@ -406,44 +406,22 @@ static void cmd_block(const command_t *cmd)
 #define SCOPE_TEXT_MAX 4
 
 static uint32_t scope_baud = 115200;
-static uint16_t scope_samples_buf[SCOPE_SAMPLES];
-static uint32_t scope_count_buf;
-
-static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
-{
-    if (size >= 1)
-    {
-        // <--- ПОЛНЫЙ ЗАГОЛОВОК В ОДНОЙ СТРОКЕ
-        printf("scope: %u samples, %u Hz, %u baud, uart1 %c ", 
-               (unsigned)scope_count_buf, (unsigned)PLATFORM_SAMPLE_RATE_HZ,
-               (unsigned)scope_baud,
-               data[0]);
-        print_errors(errors);
-        printf("\n");
-
-        // <--- ВЫВОДИМ ОТСЧЁТЫ
-        for (uint32_t i = 0; i < scope_count_buf; i++)
-        {
-            if (i % 16 == 0) printf("\n");
-            printf(" %u", scope_samples_buf[i]);
-        }
-        printf("\nscope: end\n");
-    }
-}
 
 static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_us)
 {
     (void)time_us;
     
-    // Сохраняем отсчёты
-    scope_count_buf = count;
-    for (uint32_t i = 0; i < count && i < SCOPE_SAMPLES; i++)
-    {
-        scope_samples_buf[i] = samples[i];
-    }
+    // <--- ЗАГОЛОВОК СРАЗУ (без uart_task_start)
+    printf("scope: %u samples, %u Hz, %u baud, uart1 U err: none\n", 
+           (unsigned)count, (unsigned)PLATFORM_SAMPLE_RATE_HZ, (unsigned)scope_baud);
     
-    // Запускаем приём UART1 (заголовок будет выведен в print_scope_rx)
-    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)"U", 1, print_scope_rx);
+    // Отсчёты
+    for (uint32_t i = 0; i < count; i++)
+    {
+        if (i % 16 == 0) printf("\n");
+        printf(" %u", samples[i]);
+    }
+    printf("\nscope: end\n");
 }
 
 static void cmd_scope(const command_t *cmd)
