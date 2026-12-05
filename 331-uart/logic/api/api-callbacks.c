@@ -14,6 +14,9 @@
 #include "edge-task/edge-task.h"
 #include "uart-task/uart-task.h"
 
+// <--- ПРОТОТИП
+static void print_errors(uint32_t errors);
+
 static bool parse_u32(const char *text, uint32_t *value)
 {
     if (!isdigit((unsigned char)text[0])) return false;
@@ -163,6 +166,7 @@ static void print_bytes(const uint8_t *data, size_t size)
     }
 }
 
+// <--- РЕАЛИЗАЦИЯ (тело функции)
 static void print_errors(uint32_t errors)
 {
     if (errors == 0)
@@ -241,11 +245,9 @@ static void print_link_forth(const uint8_t *data, size_t size, uint32_t errors)
     printf("0->1: ");
     for (size_t i = 0; i < size; i++) printf("%c", data[i]);
     printf(" ");
-    if (errors) printf("err: %x", (unsigned)errors);
-    else printf("err: none");
+    print_errors(errors);
     printf("\n");
     
-    // Запускаем обратный обмен
     uart_task_start(PLATFORM_UART1, PLATFORM_UART0, data, size, print_link_back);
 }
 
@@ -254,8 +256,7 @@ static void print_link_back(const uint8_t *data, size_t size, uint32_t errors)
     printf("1->0: ");
     for (size_t i = 0; i < size; i++) printf("%c", data[i]);
     printf(" ");
-    if (errors) printf("err: %x", (unsigned)errors);
-    else printf("err: none");
+    print_errors(errors);
     printf("\n");
 }
 
@@ -301,8 +302,7 @@ static void print_text(const uint8_t *data, size_t size, uint32_t errors)
     printf("text: %d chars ", (int)size);
     for (size_t i = 0; i < size; i++) printf("%c", data[i]);
     printf(" ");
-    if (errors) printf("err: %x", (unsigned)errors);
-    else printf("err: none");
+    print_errors(errors);
     printf("\n");
 }
 
