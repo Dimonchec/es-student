@@ -411,7 +411,7 @@ static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
 {
     if (size >= 1)
     {
-        printf("scope: %u samples, %u Hz, %u baud, uart1 %c err: ", 
+        printf("scope: %u samples, %u Hz, %u baud, uart1 %c ", 
                (unsigned)SCOPE_SAMPLES, (unsigned)PLATFORM_SAMPLE_RATE_HZ,
                (unsigned)scope_baud,
                data[0]);
@@ -423,17 +423,23 @@ static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
 static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_us)
 {
     (void)time_us;
-    printf("scope: %u samples, %u Hz, ", (unsigned)count, (unsigned)PLATFORM_SAMPLE_RATE_HZ);
-    printf("%u baud, ", (unsigned)scope_baud);
-
-    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, NULL, 0, print_scope_rx);
-
+    
+    // 1. Печатаем заголовок с отсчётами
+    printf("scope: %u samples, %u Hz, %u baud\n", 
+           (unsigned)count, (unsigned)PLATFORM_SAMPLE_RATE_HZ, (unsigned)scope_baud);
+    
+    // 2. Выводим отсчёты
     for (uint32_t i = 0; i < count; i++)
     {
         if (i % 16 == 0) printf("\n");
         printf(" %u", samples[i]);
     }
-    printf("\nscope: end\n");
+    printf("\n");
+    
+    // 3. Запускаем UART1 для приёма
+    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, NULL, 0, print_scope_rx);
+    
+    printf("scope: end\n");
 }
 
 static void cmd_scope(const command_t *cmd)
@@ -470,7 +476,7 @@ static void cmd_scope(const command_t *cmd)
         return;
     }
 
-    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)cmd->argv[1], strlen(cmd->argv[1]), print_scope_rx);
+    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)cmd->argv[1], strlen(cmd->argv[1]), NULL);
 }
 
 // ТАБЛИЦА БЕЗ ПРОФИЛИРОВАНИЯ
