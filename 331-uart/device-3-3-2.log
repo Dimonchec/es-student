@@ -3,7 +3,7 @@
 устройство: 2e8a:000a
 серийный номер: 53032847491E7A9C
 порт: COM11
-начало: 2026-12-05T16:54:04
+начало: 2026-12-05T16:55:44
    0.000 --> 
    0.516 --> help
    0.516 <-- help
@@ -19,42 +19,42 @@
    0.516 <-- pi              get last pi result
    0.516 <-- edge            rise and fall of the RC line: edge pp|od
    0.516 <-- loop            UART0 loopback: loop internal|pins
-   0.578 <-- echo            text through UART0 and back: echo <text>
-   1.531 --> info
-   1.609 <-- info
-   1.609 <-- name: es-led-module
-   1.609 <-- version: 1.2.0
-   1.609 <-- project: 331-uart
-   1.609 <-- repo: https://github.com/Dimonchec/es-student
-   1.609 <-- board: pico
-   1.609 <-- serial: 53032847491E7A9C
-   1.609 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   1.609 <-- pico-sdk: 2.3.0
-   2.562 --> loop internal
+   0.579 <-- echo            text through UART0 and back: echo <text>
+   1.532 --> info
+   1.594 <-- info
+   1.594 <-- name: es-led-module
+   1.594 <-- version: 1.2.0
+   1.594 <-- project: 331-uart
+   1.594 <-- repo: https://github.com/Dimonchec/es-student
+   1.594 <-- board: pico
+   1.594 <-- serial: 53032847491E7A9C
+   1.594 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.594 <-- pico-sdk: 2.3.0
+   2.563 --> loop internal
    2.625 <-- loop internal
    2.625 <-- loop: internal
-   3.078 --> echo ping
+   3.079 --> echo ping
    3.141 <-- echo ping
    3.141 <-- rx: ping err: none
    3.594 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
-   3.656 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
-   3.656 <-- rx: 0123456789A err: none
-   4.109 --> loop pins
-   4.172 <-- loop pins
-   4.172 <-- loop: pins
-   4.625 --> echo ping
-   4.687 <-- echo ping
-   4.687 <-- rx: ping err: none
-   5.141 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
-   5.203 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
-   5.203 <-- rx: 0123456789A err: none
-   5.656 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
-   5.719 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
-   5.719 <-- error: text longer than 32
-   6.172 --> echo
-   6.234 <-- echo
-   6.234 <-- error: usage echo <text>
-   6.687 --> loop xx
-   6.750 <-- loop xx
-   6.750 <-- error: usage loop internal|pins
+   3.657 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.657 <-- rx: 0123456789A err: none
+   4.094 --> loop pins
+   4.157 <-- loop pins
+   4.157 <-- loop: pins
+   4.610 --> echo ping
+   4.672 <-- echo ping
+   4.672 <-- rx: ping err: none
+   5.125 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.188 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.188 <-- rx: 0123456789A err: none
+   5.641 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   5.704 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   5.704 <-- error: text longer than 32
+   6.141 --> echo
+   6.204 <-- echo
+   6.204 <-- error: usage echo <text>
+   6.657 --> loop xx
+   6.719 <-- loop xx
+   6.719 <-- error: usage loop internal|pins
 итог: отправлено кадров 12, принято строк 41
