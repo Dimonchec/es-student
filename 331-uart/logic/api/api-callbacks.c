@@ -14,8 +14,9 @@
 #include "edge-task/edge-task.h"
 #include "uart-task/uart-task.h"
 
-// <--- ПРОТОТИП
+// <--- ПРОТОТИПЫ
 static void print_errors(uint32_t errors);
+static void print_block(const uint8_t *data, size_t size, uint32_t errors);
 
 static bool parse_u32(const char *text, uint32_t *value)
 {
@@ -166,7 +167,7 @@ static void print_bytes(const uint8_t *data, size_t size)
     }
 }
 
-// <--- РЕАЛИЗАЦИЯ (тело функции)
+// <--- РЕАЛИЗАЦИЯ print_errors
 static void print_errors(uint32_t errors)
 {
     if (errors == 0)
@@ -338,6 +339,63 @@ static void cmd_parity(const command_t *cmd)
     printf("parity: uart0 %s, uart1 %s\n", cmd->argv[0], cmd->argv[1]);
 }
 
+// <--- РЕАЛИЗАЦИЯ print_block
+#define BLOCK_SIZE 64
+
+static void print_block(const uint8_t *data, size_t size, uint32_t errors)
+{
+    static const uint8_t block[BLOCK_SIZE] = {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+        16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+        32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+        48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
+    };
+    
+    platform_uart_rx_irq_set(false);
+    
+    size_t match = 0;
+    for (size_t i = 0; i < size && i < BLOCK_SIZE; i++)
+    {
+        if (data[i] == block[i]) match++;
+    }
+    
+    printf("block %s: %u/%u %s, ", 
+           (match == size) ? "irq" : "poll",
+           (unsigned)match, (unsigned)BLOCK_SIZE,
+           (match == size) ? "match" : "mismatch");
+    print_errors(errors);
+    printf("\n");
+}
+
+static void cmd_block(const command_t *cmd)
+{
+    if (cmd->argc != 1)
+    {
+        printf("error: usage block irq|poll\n");
+        return;
+    }
+    
+    bool use_irq;
+    if (strcmp(cmd->argv[0], "irq") == 0) use_irq = true;
+    else if (strcmp(cmd->argv[0], "poll") == 0) use_irq = false;
+    else 
+    {
+        printf("error: usage block irq|poll\n");
+        return;
+    }
+    
+    uint8_t block[BLOCK_SIZE];
+    for (int i = 0; i < BLOCK_SIZE; i++) block[i] = i;
+    
+    platform_uart_rx_irq_set(use_irq);
+    
+    if (!uart_task_start(PLATFORM_UART1, PLATFORM_UART0, block, BLOCK_SIZE, print_block))
+    {
+        platform_uart_rx_irq_set(false);
+        printf("error: uart is busy\n");
+    }
+}
+
 // ТАБЛИЦА БЕЗ ПРОФИЛИРОВАНИЯ
 const api_command_t api_commands[] = {
     { "help",           "list of commands",                        cmd_help },
@@ -357,6 +415,7 @@ const api_command_t api_commands[] = {
     { "baud_shift", "shift UART1 baud rate: baud_shift <percent>", cmd_baud_shift },
     { "text", "32 characters from UART1 to UART0", cmd_text },
     { "parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity },
+    { "block", "64 bytes from UART1 to UART0: block irq|poll", cmd_block },
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
