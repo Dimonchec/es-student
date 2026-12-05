@@ -5,10 +5,11 @@
 #include "button-task/button-task.h"
 #include "pi-task/pi-task.h"
 #include "edge-task/edge-task.h"
-#include "uart-task/uart-task.h"   // <--- ДОБАВИТЬ
-#include "logging/log.h"          // <--- ДОБАВИТЬ
-#include "systime/systime.h"      // <--- ДОБАВИТЬ
-#include "firmware.h"             // <--- ДОБАВИТЬ
+#include "uart-task/uart-task.h"   
+#include "logging/log.h"          
+#include "systime/systime.h"      
+#include "firmware.h"            
+#include "block-task/block-task.h"
 
 int main()
 {
@@ -28,6 +29,7 @@ int main()
         button_task_handle();
         pi_task_handle();
         edge_task_handle();
-        uart_task_handle(); // <--- ДОБАВИТЬ
+        uart_task_handle(); 
+        block_task_handle();
     }
 }

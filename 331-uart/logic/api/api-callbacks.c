@@ -13,6 +13,7 @@
 #include "pi-task/pi-task.h"
 #include "edge-task/edge-task.h"
 #include "uart-task/uart-task.h"
+#include "block-task/block-task.h"
 
 // <--- ПРОТОТИПЫ
 static void print_errors(uint32_t errors);
@@ -400,6 +401,82 @@ static void cmd_block(const command_t *cmd)
     }
 }
 
+#define SCOPE_SAMPLES PLATFORM_BLOCK_MAX
+#define SCOPE_BAUD_MIN 9600
+#define SCOPE_TEXT_MAX 4
+
+static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
+{
+    if (size >= 1)
+    {
+        printf("scope: %u samples, %u Hz, %u baud, uart1 %c err: ", 
+               (unsigned)SCOPE_SAMPLES, (unsigned)PLATFORM_SAMPLE_RATE_HZ,
+               (unsigned)platform_uart_baud_set(PLATFORM_UART1, 115200),
+               data[0]);
+        print_errors(errors);
+        printf("\n");
+    }
+}
+
+static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_us)
+{
+    (void)time_us;
+    printf("scope: %u samples, %u Hz, ", (unsigned)count, (unsigned)PLATFORM_SAMPLE_RATE_HZ);
+
+    uint32_t baud = platform_uart_baud_set(PLATFORM_UART1, 115200);
+    printf("%u baud, ", (unsigned)baud);
+
+    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, NULL, 0, print_scope_rx);
+
+    for (uint32_t i = 0; i < count; i++)
+    {
+        if (i % 16 == 0) printf("\n");
+        printf(" %u", samples[i]);
+    }
+    printf("\nscope: end\n");
+    
+   
+}
+
+static void cmd_scope(const command_t *cmd)
+{
+    if (cmd->argc != 2)
+    {
+        printf("error: usage scope <baud> <text>\n");
+        return;
+    }
+
+    uint32_t baud;
+    if (!parse_u32(cmd->argv[0], &baud))
+    {
+        printf("error: usage scope <baud> <text>\n");
+        return;
+    }
+    if (baud < SCOPE_BAUD_MIN || baud > 115200)
+    {
+        printf("error: usage scope <baud> <text>\n");
+        return;
+    }
+    if (strlen(cmd->argv[1]) > SCOPE_TEXT_MAX)
+    {
+        printf("error: usage scope <baud> <text>\n");
+        return;
+    }
+
+    // Настраиваем UART1 на нужную скорость
+    platform_uart_baud_set(PLATFORM_UART1, baud);
+
+    // Захват блока
+    if (!block_task_start(SCOPE_SAMPLES, print_scope))
+    {
+        printf("error: adc busy\n");
+        return;
+    }
+
+    // Запускаем передачу через UART0
+    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)cmd->argv[1], strlen(cmd->argv[1]), print_scope_rx);
+}
+
 // ТАБЛИЦА БЕЗ ПРОФИЛИРОВАНИЯ
 const api_command_t api_commands[] = {
     { "help",           "list of commands",                        cmd_help },
@@ -420,6 +497,7 @@ const api_command_t api_commands[] = {
     { "text", "32 characters from UART1 to UART0", cmd_text },
     { "parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity },
     { "block", "64 bytes from UART1 to UART0: block irq|poll", cmd_block },
+    { "scope", "UART0 line on ADC: scope <baud> <text>", cmd_scope },
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
