@@ -411,10 +411,7 @@ static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
 {
     if (size >= 1)
     {
-        printf("scope: %u samples, %u Hz, %u baud, uart1 %c ", 
-               (unsigned)SCOPE_SAMPLES, (unsigned)PLATFORM_SAMPLE_RATE_HZ,
-               (unsigned)scope_baud,
-               data[0]);
+        printf("uart1 %c ", data[0]);
         print_errors(errors);
         printf("\n");
     }
@@ -424,7 +421,11 @@ static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_u
 {
     (void)time_us;
     
-    // 1. Выводим отсчёты
+    // <--- ЗАГОЛОВОК СРАЗУ
+    printf("scope: %u samples, %u Hz, %u baud\n", 
+           (unsigned)count, (unsigned)PLATFORM_SAMPLE_RATE_HZ, (unsigned)scope_baud);
+    
+    // Отсчёты
     for (uint32_t i = 0; i < count; i++)
     {
         if (i % 16 == 0) printf("\n");
@@ -432,7 +433,7 @@ static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_u
     }
     printf("\n");
     
-    // 2. Запускаем передачу UART0 → UART1
+    // Приём UART1
     uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)"U", 1, print_scope_rx);
 }
 
