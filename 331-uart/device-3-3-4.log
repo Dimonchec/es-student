@@ -3,7 +3,7 @@
 устройство: 2e8a:000a
 серийный номер: 53032847491E7A9C
 порт: COM11
-начало: 2026-12-05T19:23:28
+начало: 2026-12-05T19:36:47
    0.000 --> 
    0.500 --> help
    0.500 <-- help
@@ -25,38 +25,38 @@
    0.500 <-- text            32 characters from UART1 to UART0
    0.563 <-- parity          parity of UART0 and UART1: parity <rx> <tx>
    0.563 <-- block           64 bytes from UART1 to UART0: block irq|poll
-   1.547 --> info
-   1.610 <-- info
-   1.610 <-- name: es-led-module
-   1.610 <-- version: 1.2.0
-   1.610 <-- project: 331-uart
-   1.610 <-- repo: https://github.com/Dimonchec/es-student
-   1.610 <-- board: pico
-   1.610 <-- serial: 53032847491E7A9C
-   1.610 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-   1.610 <-- pico-sdk: 2.3.0
-   2.547 --> loop pins
+   1.516 --> info
+   1.578 <-- info
+   1.578 <-- name: es-led-module
+   1.578 <-- version: 1.2.0
+   1.578 <-- project: 331-uart
+   1.578 <-- repo: https://github.com/Dimonchec/es-student
+   1.578 <-- board: pico
+   1.578 <-- serial: 53032847491E7A9C
+   1.578 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.578 <-- pico-sdk: 2.3.0
+   2.531 --> loop pins
    2.594 <-- loop pins
    2.594 <-- loop: pins
-   3.047 --> parity none none
-   3.110 <-- parity none none
-   3.110 <-- parity: uart0 none, uart1 none
-   3.547 --> baud_shift 0
-   3.610 <-- baud_shift 0
-   3.610 <-- baud_shift: uart1 115207 baud
-   4.063 --> block irq
-   4.125 <-- block irq
-   4.125 <-- block irq: 64/64 match, err: none
-   4.610 --> block poll
-   4.672 <-- block poll
-   4.672 <-- block irq: 32/64 match, err: OE
-   5.110 --> block irq
-   5.157 <-- block irq
-   5.157 <-- block irq: 64/64 match, err: none
-   5.657 --> block poll
-   5.735 <-- block poll
-   5.735 <-- block irq: 32/64 match, err: OE
-   6.172 --> block xx
-   6.235 <-- block xx
-   6.235 <-- error: usage block irq|poll
+   3.078 --> parity none none
+   3.141 <-- parity none none
+   3.141 <-- parity: uart0 none, uart1 none
+   3.594 --> baud_shift 0
+   3.656 <-- baud_shift 0
+   3.656 <-- baud_shift: uart1 115207 baud
+   4.094 --> block irq
+   4.156 <-- block irq
+   4.156 <-- block irq: 64/64 match, err: none
+   4.641 --> block poll
+   4.703 <-- block poll
+   4.703 <-- block poll: 32/64 mismatch, err: OE
+   5.156 --> block irq
+   5.219 <-- block irq
+   5.219 <-- block irq: 64/64 match, err: none
+   5.656 --> block poll
+   5.719 <-- block poll
+   5.719 <-- block poll: 32/64 mismatch, err: OE
+   6.156 --> block xx
+   6.219 <-- block xx
+   6.219 <-- error: usage block irq|poll
 итог: отправлено кадров 11, принято строк 44

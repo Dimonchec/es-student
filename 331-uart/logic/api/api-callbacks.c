@@ -18,6 +18,9 @@
 static void print_errors(uint32_t errors);
 static void print_block(const uint8_t *data, size_t size, uint32_t errors);
 
+// <--- ГЛОБАЛЬНАЯ ПЕРЕМЕННАЯ ДЛЯ РЕЖИМА
+static const char *block_mode = "irq";
+
 static bool parse_u32(const char *text, uint32_t *value)
 {
     if (!isdigit((unsigned char)text[0])) return false;
@@ -339,7 +342,7 @@ static void cmd_parity(const command_t *cmd)
     printf("parity: uart0 %s, uart1 %s\n", cmd->argv[0], cmd->argv[1]);
 }
 
-// <--- РЕАЛИЗАЦИЯ print_block
+// <--- РЕАЛИЗАЦИЯ print_block С ИСПОЛЬЗОВАНИЕМ block_mode
 #define BLOCK_SIZE 64
 
 static void print_block(const uint8_t *data, size_t size, uint32_t errors)
@@ -351,8 +354,6 @@ static void print_block(const uint8_t *data, size_t size, uint32_t errors)
         48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
     };
     
-    // <--- НЕ ОТКЛЮЧАЕМ ПРЕРЫВАНИЕ ЗДЕСЬ (данные уже прочитаны в data)
-    
     size_t match = 0;
     for (size_t i = 0; i < size && i < BLOCK_SIZE; i++)
     {
@@ -360,13 +361,13 @@ static void print_block(const uint8_t *data, size_t size, uint32_t errors)
     }
     
     printf("block %s: %u/%u %s, ", 
-           (match == size) ? "irq" : "poll",
+           block_mode,
            (unsigned)match, (unsigned)BLOCK_SIZE,
-           (match == size) ? "match" : "mismatch");
+           (match == BLOCK_SIZE) ? "match" : "mismatch");
     print_errors(errors);
     printf("\n");
     
-    platform_uart_rx_irq_set(false); // <--- ОТКЛЮЧАЕМ ПОСЛЕ
+    platform_uart_rx_irq_set(false);
 }
 
 static void cmd_block(const command_t *cmd)
@@ -385,6 +386,8 @@ static void cmd_block(const command_t *cmd)
         printf("error: usage block irq|poll\n");
         return;
     }
+    
+    block_mode = use_irq ? "irq" : "poll";
     
     uint8_t block[BLOCK_SIZE];
     for (int i = 0; i < BLOCK_SIZE; i++) block[i] = i;
