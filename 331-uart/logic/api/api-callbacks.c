@@ -424,11 +424,7 @@ static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_u
 {
     (void)time_us;
     
-    // 1. Печатаем заголовок с отсчётами
-    printf("scope: %u samples, %u Hz, %u baud\n", 
-           (unsigned)count, (unsigned)PLATFORM_SAMPLE_RATE_HZ, (unsigned)scope_baud);
-    
-    // 2. Выводим отсчёты
+    // 1. Выводим отсчёты
     for (uint32_t i = 0; i < count; i++)
     {
         if (i % 16 == 0) printf("\n");
@@ -436,10 +432,8 @@ static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_u
     }
     printf("\n");
     
-    // 3. Запускаем UART1 для приёма
-    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, NULL, 0, print_scope_rx);
-    
-    printf("scope: end\n");
+    // 2. Запускаем передачу UART0 → UART1
+    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)"U", 1, print_scope_rx);
 }
 
 static void cmd_scope(const command_t *cmd)
@@ -475,8 +469,6 @@ static void cmd_scope(const command_t *cmd)
         printf("error: adc busy\n");
         return;
     }
-
-    uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)cmd->argv[1], strlen(cmd->argv[1]), NULL);
 }
 
 // ТАБЛИЦА БЕЗ ПРОФИЛИРОВАНИЯ
