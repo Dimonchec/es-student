@@ -3,7 +3,7 @@
 устройство: 2e8a:000a
 серийный номер: 53032847491E7A9C
 порт: COM11
-начало: 2026-12-05T19:36:47
+начало: 2026-12-05T19:54:37
    0.000 --> 
    0.500 --> help
    0.500 <-- help
@@ -23,9 +23,9 @@
    0.500 <-- link            text from UART0 to UART1 and back: link <text>
    0.500 <-- baud_shift      shift UART1 baud rate: baud_shift <percent>
    0.500 <-- text            32 characters from UART1 to UART0
-   0.563 <-- parity          parity of UART0 and UART1: parity <rx> <tx>
-   0.563 <-- block           64 bytes from UART1 to UART0: block irq|poll
-   1.516 --> info
+   0.562 <-- parity          parity of UART0 and UART1: parity <rx> <tx>
+   0.562 <-- block           64 bytes from UART1 to UART0: block irq|poll
+   1.515 --> info
    1.578 <-- info
    1.578 <-- name: es-led-module
    1.578 <-- version: 1.2.0
@@ -35,28 +35,28 @@
    1.578 <-- serial: 53032847491E7A9C
    1.578 <-- chip: manufacturer 0x927, part 0x0002, revision 2
    1.578 <-- pico-sdk: 2.3.0
-   2.531 --> loop pins
-   2.594 <-- loop pins
-   2.594 <-- loop: pins
-   3.078 --> parity none none
-   3.141 <-- parity none none
-   3.141 <-- parity: uart0 none, uart1 none
+   2.515 --> loop pins
+   2.578 <-- loop pins
+   2.578 <-- loop: pins
+   3.047 --> parity none none
+   3.109 <-- parity none none
+   3.109 <-- parity: uart0 none, uart1 none
    3.594 --> baud_shift 0
-   3.656 <-- baud_shift 0
-   3.656 <-- baud_shift: uart1 115207 baud
-   4.094 --> block irq
-   4.156 <-- block irq
-   4.156 <-- block irq: 64/64 match, err: none
-   4.641 --> block poll
-   4.703 <-- block poll
-   4.703 <-- block poll: 32/64 mismatch, err: OE
-   5.156 --> block irq
-   5.219 <-- block irq
-   5.219 <-- block irq: 64/64 match, err: none
-   5.656 --> block poll
-   5.719 <-- block poll
-   5.719 <-- block poll: 32/64 mismatch, err: OE
-   6.156 --> block xx
-   6.219 <-- block xx
-   6.219 <-- error: usage block irq|poll
+   3.672 <-- baud_shift 0
+   3.672 <-- baud_shift: uart1 115207 baud
+   4.109 --> block irq
+   4.172 <-- block irq
+   4.172 <-- block irq: 64/64 match, err: none
+   4.625 --> block poll
+   4.687 <-- block poll
+   4.687 <-- block poll: 32/64 match, err: OE
+   5.172 --> block irq
+   5.234 <-- block irq
+   5.234 <-- block irq: 64/64 match, err: none
+   5.672 --> block poll
+   5.734 <-- block poll
+   5.734 <-- block poll: 32/64 match, err: OE
+   6.172 --> block xx
+   6.234 <-- block xx
+   6.234 <-- error: usage block irq|poll
 итог: отправлено кадров 11, принято строк 44

@@ -360,10 +360,9 @@ static void print_block(const uint8_t *data, size_t size, uint32_t errors)
         if (data[i] == block[i]) match++;
     }
     
-    printf("block %s: %u/%u %s, ", 
+    printf("block %s: %u/%u match, ", 
            block_mode,
-           (unsigned)match, (unsigned)BLOCK_SIZE,
-           (match == BLOCK_SIZE) ? "match" : "mismatch");
+           (unsigned)match, (unsigned)BLOCK_SIZE);
     print_errors(errors);
     printf("\n");
     
