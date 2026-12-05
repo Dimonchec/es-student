@@ -231,6 +231,113 @@ static void cmd_echo(const command_t *cmd)
     }
 }
 
+#define LINK_MAX 32
+static const char text_line[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
+
+static void print_link_back(const uint8_t *data, size_t size, uint32_t errors);
+
+static void print_link_forth(const uint8_t *data, size_t size, uint32_t errors)
+{
+    printf("0->1: ");
+    for (size_t i = 0; i < size; i++) printf("%c", data[i]);
+    printf(" ");
+    if (errors) printf("err: %x", (unsigned)errors);
+    else printf("err: none");
+    printf("\n");
+    
+    // Запускаем обратный обмен
+    uart_task_start(PLATFORM_UART1, PLATFORM_UART0, data, size, print_link_back);
+}
+
+static void print_link_back(const uint8_t *data, size_t size, uint32_t errors)
+{
+    printf("1->0: ");
+    for (size_t i = 0; i < size; i++) printf("%c", data[i]);
+    printf(" ");
+    if (errors) printf("err: %x", (unsigned)errors);
+    else printf("err: none");
+    printf("\n");
+}
+
+static void cmd_link(const command_t *cmd)
+{
+    if (cmd->argc != 1)
+    {
+        printf("error: usage link <text>\n");
+        return;
+    }
+    size_t len = strlen(cmd->argv[0]);
+    if (len > LINK_MAX)
+    {
+        printf("error: text longer than %d\n", LINK_MAX);
+        return;
+    }
+    if (!uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)cmd->argv[0], len, print_link_forth))
+    {
+        printf("error: uart is busy\n");
+    }
+}
+
+static void cmd_baud_shift(const command_t *cmd)
+{
+    if (cmd->argc != 1)
+    {
+        printf("error: usage baud_shift <percent>\n");
+        return;
+    }
+    int percent = atoi(cmd->argv[0]);
+    if (percent < -50 || percent > 50)
+    {
+        printf("error: percent must be -50..50\n");
+        return;
+    }
+    uint32_t new_baud = 115200 * (100 + percent) / 100;
+    uint32_t actual = platform_uart_baud_set(PLATFORM_UART1, new_baud);
+    printf("baud_shift: uart1 %u baud\n", (unsigned)actual);
+}
+
+static void print_text(const uint8_t *data, size_t size, uint32_t errors)
+{
+    printf("text: %d chars ", (int)size);
+    for (size_t i = 0; i < size; i++) printf("%c", data[i]);
+    printf(" ");
+    if (errors) printf("err: %x", (unsigned)errors);
+    else printf("err: none");
+    printf("\n");
+}
+
+static void cmd_text(const command_t *cmd)
+{
+    (void)cmd;
+    uart_task_start(PLATFORM_UART1, PLATFORM_UART0, (const uint8_t *)text_line, strlen(text_line), print_text);
+}
+
+static void cmd_parity(const command_t *cmd)
+{
+    if (cmd->argc != 2)
+    {
+        printf("error: usage parity none|even|odd none|even|odd\n");
+        return;
+    }
+    
+    platform_parity_t p0, p1;
+    
+    if (strcmp(cmd->argv[0], "none") == 0) p0 = PLATFORM_PARITY_NONE;
+    else if (strcmp(cmd->argv[0], "even") == 0) p0 = PLATFORM_PARITY_EVEN;
+    else if (strcmp(cmd->argv[0], "odd") == 0) p0 = PLATFORM_PARITY_ODD;
+    else { printf("error: usage parity none|even|odd none|even|odd\n"); return; }
+    
+    if (strcmp(cmd->argv[1], "none") == 0) p1 = PLATFORM_PARITY_NONE;
+    else if (strcmp(cmd->argv[1], "even") == 0) p1 = PLATFORM_PARITY_EVEN;
+    else if (strcmp(cmd->argv[1], "odd") == 0) p1 = PLATFORM_PARITY_ODD;
+    else { printf("error: usage parity none|even|odd none|even|odd\n"); return; }
+    
+    platform_uart_parity_set(PLATFORM_UART0, p0);
+    platform_uart_parity_set(PLATFORM_UART1, p1);
+    
+    printf("parity: uart0 %s, uart1 %s\n", cmd->argv[0], cmd->argv[1]);
+}
+
 // ТАБЛИЦА БЕЗ ПРОФИЛИРОВАНИЯ
 const api_command_t api_commands[] = {
     { "help",           "list of commands",                        cmd_help },
@@ -246,6 +353,10 @@ const api_command_t api_commands[] = {
     { "edge", "rise and fall of the RC line: edge pp|od", cmd_edge },
     { "loop", "UART0 loopback: loop internal|pins", cmd_loop },
     { "echo", "text through UART0 and back: echo <text>", cmd_echo },
+    { "link", "text from UART0 to UART1 and back: link <text>", cmd_link },
+    { "baud_shift", "shift UART1 baud rate: baud_shift <percent>", cmd_baud_shift },
+    { "text", "32 characters from UART1 to UART0", cmd_text },
+    { "parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity },
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
