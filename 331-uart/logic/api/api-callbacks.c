@@ -405,13 +405,15 @@ static void cmd_block(const command_t *cmd)
 #define SCOPE_BAUD_MIN 9600
 #define SCOPE_TEXT_MAX 4
 
+static uint32_t scope_baud = 115200;
+
 static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
 {
     if (size >= 1)
     {
         printf("scope: %u samples, %u Hz, %u baud, uart1 %c err: ", 
                (unsigned)SCOPE_SAMPLES, (unsigned)PLATFORM_SAMPLE_RATE_HZ,
-               (unsigned)platform_uart_baud_set(PLATFORM_UART1, 115200),
+               (unsigned)scope_baud,
                data[0]);
         print_errors(errors);
         printf("\n");
@@ -422,9 +424,7 @@ static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_u
 {
     (void)time_us;
     printf("scope: %u samples, %u Hz, ", (unsigned)count, (unsigned)PLATFORM_SAMPLE_RATE_HZ);
-
-    uint32_t baud = platform_uart_baud_set(PLATFORM_UART1, 115200);
-    printf("%u baud, ", (unsigned)baud);
+    printf("%u baud, ", (unsigned)scope_baud);
 
     uart_task_start(PLATFORM_UART0, PLATFORM_UART1, NULL, 0, print_scope_rx);
 
@@ -434,8 +434,6 @@ static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_u
         printf(" %u", samples[i]);
     }
     printf("\nscope: end\n");
-    
-   
 }
 
 static void cmd_scope(const command_t *cmd)
@@ -463,17 +461,15 @@ static void cmd_scope(const command_t *cmd)
         return;
     }
 
-    // Настраиваем UART1 на нужную скорость
+    scope_baud = baud;
     platform_uart_baud_set(PLATFORM_UART1, baud);
 
-    // Захват блока
     if (!block_task_start(SCOPE_SAMPLES, print_scope))
     {
         printf("error: adc busy\n");
         return;
     }
 
-    // Запускаем передачу через UART0
     uart_task_start(PLATFORM_UART0, PLATFORM_UART1, (const uint8_t *)cmd->argv[1], strlen(cmd->argv[1]), print_scope_rx);
 }
 
