@@ -2,7 +2,7 @@
 #include "systime/systime.h"
 #include <string.h>
 
-#define QUIET_US 1000
+#define QUIET_US 5000
 
 typedef enum {
     UART_STATE_IDLE,
